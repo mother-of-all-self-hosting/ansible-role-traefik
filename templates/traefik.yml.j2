@@ -7,6 +7,9 @@
 global:
   checkNewVersion: false
   sendAnonymousUsage: false
+  {% if traefik_config_global_aliasHeadersStrategy %}
+  aliasHeadersStrategy: {{ traefik_config_global_aliasHeadersStrategy | to_json }}
+  {% endif %}
 
 log:
   level: {{ traefik_config_log_level | to_json }}

@@ -114,6 +114,9 @@
             method: GET
             headers:
               Host: whoami.local
+              X-Molecule-Canonical: kept
+              X_Molecule_Underscore: ambiguous
+              X.Molecule.Dot: ambiguous
             return_content: true
           register: traefik_whoami_response
           until: traefik_whoami_response.status == 200
@@ -127,6 +130,16 @@
               - "'Hostname:' in traefik_whoami_response.content"
             fail_msg: "whoami was not served through Traefik ({{ traefik_whoami_response.status | default('no response') }})"
             success_msg: "whoami was served through Traefik"
+
+        # whoami prints the request headers it received.
+        - name: Assert request headers with ambiguous names were removed
+          ansible.builtin.assert:
+            that:
+              - "'X-Molecule-Canonical: kept' in traefik_whoami_response.content"
+              - "'x_molecule_underscore' not in traefik_whoami_response.content | lower"
+              - "'x.molecule.dot' not in traefik_whoami_response.content | lower"
+            fail_msg: "Unexpected request headers reached whoami: {{ traefik_whoami_response.content }}"
+            success_msg: "Request headers with ambiguous names were removed"
 
         - name: Verify nothing was quietly restarting while all of that was being checked
           when: "traefik_restarts_check_enabled | bool"

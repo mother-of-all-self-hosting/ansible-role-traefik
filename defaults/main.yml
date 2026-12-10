@@ -169,6 +169,22 @@ traefik_entrypoint_primary: "{{ traefik_config_entrypoint_web_secure_name if tra
 # If you're disabling ACME or using your own, you can specify it here manually.
 traefik_certResolver_primary: "{{ traefik_config_certificatesResolvers_acme_name if traefik_config_certificatesResolvers_acme_enabled else '' }}"
 
+# Controls the `global.aliasHeadersStrategy` configuration option, which specifies how Traefik handles request headers
+# with names containing anything other than letters, digits and dashes (e.g. `X_Auth_User`).
+# Some backends treat such headers as their dashed counterpart (`X-Auth-User`), which lets clients spoof headers.
+#
+# - `keep` - forwards such headers untouched. Use this if an application relies on such headers.
+# - `delete` - removes such headers from the request
+# - `reject` - rejects requests containing such headers
+#
+# This applies to all entrypoints, except those which set their own `http.aliasHeadersStrategy`
+# or (deprecated) `http.underscoreHeadersStrategy`.
+#
+# An empty value omits the option from the configuration, which is necessary for Traefik versions older than v3.7.17.
+#
+# See https://doc.traefik.io/traefik/security/header-aliases/
+traefik_config_global_aliasHeadersStrategy: delete
+
 traefik_config_log_level: INFO
 
 # Controls whether logs for incoming requests are collected
