@@ -20,6 +20,8 @@ traefik_plugins_dir_path: "{{ traefik_base_path }}/plugins-storage"
 # renovate: datasource=docker depName=library/traefik versioning=semver
 traefik_version: v3.8.2
 
+traefik_architecture: amd64
+
 traefik_uid: ""
 traefik_gid: ""
 
