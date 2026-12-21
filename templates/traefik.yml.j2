@@ -21,6 +21,12 @@ accessLog:
   filePath: {{ traefik_config_accessLog_filePath | to_json }}
   {% endif %}
   bufferingSize: {{ traefik_config_accessLog_bufferingSize | to_json }}
+  fields:
+    headers:
+      defaultMode: {{ traefik_config_accessLog_fields_headers_defaultMode | to_json }}
+      {% if traefik_config_accessLog_fields_headers_names | length > 0 %}
+      names: {{ traefik_config_accessLog_fields_headers_names | to_json }}
+      {% endif %}
 {% endif %}
 
 api:
@@ -162,6 +168,7 @@ certificatesResolvers:
       {% endif %}
       storage: {{ traefik_config_certificatesResolvers_acme_storage | to_json }}
       caServer: {{ traefik_config_certificatesResolvers_acme_caServer | to_json }}
+      keyType: {{ traefik_config_certificatesResolvers_acme_keyType | to_json }}
       {% if traefik_config_certificatesResolvers_acme_httpChallenge_enabled %}
       httpChallenge:
         entrypoint: {{ traefik_config_certificatesResolvers_acme_httpChallenge_entrypoint | to_json }}

@@ -201,6 +201,26 @@ traefik_config_accessLog_filePath: ""
 # Controls the access log buffering size
 traefik_config_accessLog_bufferingSize: 100
 
+# Controls `accessLog.fields.headers.defaultMode`: what the access log does with request headers
+# that `traefik_config_accessLog_fields_headers_names` doesn't list.
+#
+# - `drop` - leaves them out of the log
+# - `keep` - logs them
+# - `redact` - logs them with their value replaced by `REDACTED`
+#
+# Keeping all headers logs credentials (`Authorization`, `Cookie`), so prefer listing the ones you need.
+#
+# See https://doc.traefik.io/traefik/reference/install-configuration/observability/logs-and-accesslogs/
+traefik_config_accessLog_fields_headers_defaultMode: drop
+
+# Controls `accessLog.fields.headers.names`: the mode (`drop`, `keep` or `redact`) for individual request headers.
+# They appear in the log as `request_<Header-Name>` fields (in `json` format).
+#
+# Example:
+# traefik_config_accessLog_fields_headers_names:
+#   User-Agent: keep
+traefik_config_accessLog_fields_headers_names: {}
+
 # Controls whether Prometheus metrics will be exposed on a new metrics entrypoint.
 # See traefik_config_entrypoint_metrics_enabled
 traefik_config_metrics_prometheus_enabled: false
@@ -218,6 +238,10 @@ traefik_config_certificatesResolvers_acme_storage: /ssl/acme.json # in-container
 traefik_config_certificatesResolvers_acme_use_staging: false
 # traefik_config_certificatesResolvers_acme_caServer specifies the CA server endpoint to use.
 traefik_config_certificatesResolvers_acme_caServer: "{{ 'https://acme-staging-v02.api.letsencrypt.org/directory' if traefik_config_certificatesResolvers_acme_use_staging else 'https://acme-v02.api.letsencrypt.org/directory' }}"
+# Controls `keyType`: the type of private key for new certificates (`EC256`, `EC384`, `RSA2048`, `RSA4096` or `RSA8192`).
+# Existing certificates keep their key type until they are renewed.
+# ECDSA (`EC256`) handshakes cost much less CPU than `RSA4096` ones, which matters on servers with many new connections.
+traefik_config_certificatesResolvers_acme_keyType: RSA4096
 # traefik_config_certificatesResolvers_acme_httpChallenge_enabled controls whether the Let's Encrypt httpChallenge is used or not.
 traefik_config_certificatesResolvers_acme_httpChallenge_enabled: "{{ not traefik_config_certificatesResolvers_acme_dnsChallenge_enabled }}"
 # traefik_config_certificatesResolvers_acme_httpChallenge_entrypoint controls on which entrypoint the HTTP ACME challenge is enabled.
